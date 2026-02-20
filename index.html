@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --secondary: #10b981;
+            --secondary-hover: #059669;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.25);
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+        }
+
+        .navbar-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .navbar-brand {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            letter-spacing: -0.5px;
+        }
+
+        .navbar-brand i {
+            font-size: 1.6rem;
+        }
+
+        .api-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #9ca3af;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.online {
+            background: var(--secondary);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        .page-header {
+            text-align: center;
+            color: white;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        .page-header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            letter-spacing: -1px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .stat-glass:hover {
+            background: rgba(255, 255, 255, 0.8);
+            border-color: rgba(255, 255, 255, 0.35);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.75rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .glass-card:nth-child(1) { animation-delay: 0.1s; }
+        .glass-card:nth-child(2) { animation-delay: 0.2s; }
+        .glass-card:nth-child(3) { animation-delay: 0.3s; }
+        .glass-card:nth-child(4) { animation-delay: 0.4s; }
+        .glass-card:nth-child(5) { animation-delay: 0.5s; }
+        .glass-card:nth-child(6) { animation-delay: 0.6s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.8);
+            border-color: rgba(255, 255, 255, 0.35);
+            transform: translateY(-6px);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-title i {
+            color: var(--primary);
+            font-size: 1.4rem;
+        }
+
+        .card-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            letter-spacing: -0.2px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: #b4b4b8;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        button {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            width: 100%;
+            letter-spacing: -0.3px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, #1d4ed8 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-hover) 0%, #1e40af 100%);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--secondary) 0%, #0d9488 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, var(--secondary-hover) 0%, #0f766e 100%);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, #dc2626 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, var(--danger-hover) 0%, #b91c1c 100%);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+            width: auto;
+        }
+
+        .output {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+            max-height: 350px;
+            overflow-y: auto;
+            display: none;
+            font-family: 'Fira Code', 'Monaco', 'Courier New', monospace;
+            font-size: 0.8rem;
+        }
+
+        .output.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                max-height: 0;
+            }
+            to {
+                opacity: 1;
+                max-height: 350px;
+            }
+        }
+
+        .output pre {
+            color: #1f2937;
+            font-size: 0.8rem;
+            line-height: 1.6;
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .output.success {
+            border-color: rgba(16, 185, 129, 0.3);
+            background: rgba(240, 253, 244, 0.6);
+        }
+
+        .output.success pre {
+            color: #047857;
+        }
+
+        .output.error {
+            border-color: rgba(239, 68, 68, 0.3);
+            background: rgba(254, 242, 242, 0.6);
+        }
+
+        .output.error pre {
+            color: #b91c1c;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .books-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .books-table thead {
+            background: rgba(255, 255, 255, 0.5);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .books-table th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+
+        .books-table td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-secondary);
+        }
+
+        .books-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .books-table .book-id {
+            font-weight: 700;
+            color: var(--primary);
+            font-family: 'Fira Code', monospace;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            animation: toastSlideIn 0.4s ease;
+            z-index: 1000;
+            max-width: 400px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .toast.success {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.9) 0%, rgba(5, 150, 105, 0.9) 100%);
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.9) 0%, rgba(220, 38, 38, 0.9) 100%);
+        }
+
+        @keyframes toastSlideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1.5rem;
+            }
+
+            .page-header h1 {
+                font-size: 2rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+
+            .toast {
+                bottom: 1rem;
+                right: 1rem;
+                left: 1rem;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-brand">
+                <i class="fas fa-book-reader"></i>
+                Book Management
+            </div>
+            <div class="api-indicator">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="apiStatus">Checking...</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1>📚 Book Management System</h1>
+            <p>Enterprise-Grade REST API Dashboard</p>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-container">
+            <div class="stat-glass">
+                <div class="stat-label">Total Books</div>
+                <div class="stat-value" id="totalBooks">0</div>
+            </div>
+            <div class="stat-glass">
+                <div class="stat-label">API Status</div>
+                <div style="font-size: 1.2rem; color: var(--secondary); font-weight: 700;" id="statusText">Checking...</div>
+            </div>
+            <div class="stat-glass">
+                <div class="stat-label">Endpoint</div>
+                <div style="font-size: 0.95rem; color: var(--primary); font-family: 'Fira Code', monospace; font-weight: 600;">localhost:5081</div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Get All Books -->
+            <div class="glass-card">
+                <div class="card-title">
+                    <i class="fas fa-list-ul"></i>
+                    Retrieve All Books
+                </div>
+                <div class="card-desc">Load and display all books from the database</div>
+                <button class="btn-primary" onclick="getAllBooks()">
+                    <i class="fas fa-sync-alt"></i> Load Books
+                </button>
+                <div id="allBooksOutput" class="output">
+                    <pre id="allBooksContent"></pre>
+                </div>
+            </div>
+
+            <!-- Get Book by ID -->
+            <div class="glass-card">
+                <div class="card-title">
+                    <i class="fas fa-search"></i>
+                    Find Book by ID
+                </div>
+                <div class="card-desc">Search for a specific book using its ID number</div>
+                <div class="form-group">
+                    <label for="getBookId">Book ID</label>
+                    <input type="number" id="getBookId" placeholder="Search ID" value="1" min="1">
+                </div>
+                <button class="btn-primary" onclick="getBookById()">
+                    <i class="fas fa-search"></i> Search
+                </button>
+                <div id="getBookOutput" class="output">
+                    <pre id="getBookContent"></pre>
+                </div>
+            </div>
+
+            <!-- Create Book -->
+            <div class="glass-card">
+                <div class="card-title">
+                    <i class="fas fa-plus"></i>
+                    Create New Book
+                </div>
+                <div class="card-desc">Add a new book to the inventory</div>
+                <div class="form-group">
+                    <label for="newTitle">Title</label>
+                    <input type="text" id="newTitle" placeholder="Book title" value="The Hobbit">
+                </div>
+                <div class="form-group">
+                    <label for="newAuthor">Author</label>
+                    <input type="text" id="newAuthor" placeholder="Author name" value="J.R.R. Tolkien">
+                </div>
+                <div class="form-group">
+                    <label for="newISBN">ISBN</label>
+                    <input type="text" id="newISBN" placeholder="ISBN" value="9780547928227">
+                </div>
+                <button class="btn-success" onclick="createBook()">
+                    <i class="fas fa-check"></i> Create
+                </button>
+                <div id="createOutput" class="output">
+                    <pre id="createContent"></pre>
+                </div>
+            </div>
+
+            <!-- Update Book -->
+            <div class="glass-card">
+                <div class="card-title">
+                    <i class="fas fa-edit"></i>
+                    Update Book
+                </div>
+                <div class="card-desc">Modify the details of an existing book</div>
+                <div class="form-group">
+                    <label for="updateId">Book ID</label>
+                    <input type="number" id="updateId" placeholder="Book ID" value="1" min="1">
+                </div>
+                <div class="form-group">
+                    <label for="updateTitle">Title</label>
+                    <input type="text" id="updateTitle" placeholder="New title" value="The Great Gatsby">
+                </div>
+                <div class="form-group">
+                    <label for="updateAuthor">Author</label>
+                    <input type="text" id="updateAuthor" placeholder="Author" value="F. Scott Fitzgerald">
+                </div>
+                <div class="form-group">
+                    <label for="updateISBN">ISBN</label>
+                    <input type="text" id="updateISBN" placeholder="ISBN" value="9780743273565">
+                </div>
+                <button class="btn-primary" onclick="updateBook()">
+                    <i class="fas fa-save"></i> Update
+                </button>
+                <div id="updateOutput" class="output">
+                    <pre id="updateContent"></pre>
+                </div>
+            </div>
+
+            <!-- Delete Book -->
+            <div class="glass-card">
+                <div class="card-title">
+                    <i class="fas fa-trash-alt"></i>
+                    Delete Book
+                </div>
+                <div class="card-desc">Remove a book from the inventory</div>
+                <div class="form-group">
+                    <label for="deleteId">Book ID</label>
+                    <input type="number" id="deleteId" placeholder="Book ID to delete" value="2" min="1">
+                </div>
+                <p style="color: #dc2626; margin-bottom: 1rem; font-size: 0.85rem; font-weight: 600;">
+                    ⚠️ This action is permanent
+                </p>
+                <button class="btn-danger" onclick="deleteBook()">
+                    <i class="fas fa-trash-alt"></i> Delete
+                </button>
+                <div id="deleteOutput" class="output">
+                    <pre id="deleteContent"></pre>
+                </div>
+            </div>
+
+            <!-- Books Inventory -->
+            <div class="glass-card full-width">
+                <div class="card-title">
+                    <i class="fas fa-database"></i>
+                    Books Inventory
+                </div>
+                <div class="card-desc">View and manage all books in the system</div>
+                <button class="btn-primary" onclick="loadBooksList()" style="margin-bottom: 1.5rem;">
+                    <i class="fas fa-sync-alt"></i> Refresh Inventory
+                </button>
+                <div id="booksListOutput" class="output show">
+                    <table class="books-table" id="booksTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 8%;">ID</th>
+                                <th style="width: 38%;">Title</th>
+                                <th style="width: 38%;">Author</th>
+                                <th style="width: 16%; text-align: center;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="booksList">
+                            <tr>
+                                <td colspan="4" class="empty-state">Loading inventory...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5081/api/books';
+
+        window.addEventListener('load', () => {
+            checkApiStatus();
+            loadBooksList();
+            updateStats();
+        });
+
+        async function checkApiStatus() {
+            try {
+                const response = await fetch(API_URL);
+                if (response.ok) {
+                    document.getElementById('apiStatus').textContent = 'Online';
+                    document.getElementById('statusDot').classList.add('online');
+                    document.getElementById('statusText').textContent = 'Online';
+                    document.getElementById('statusText').style.color = 'var(--secondary)';
+                } else {
+                    setApiStatusOffline();
+                }
+            } catch (error) {
+                setApiStatusOffline();
+            }
+        }
+
+        function setApiStatusOffline() {
+            document.getElementById('apiStatus').textContent = 'Offline';
+            document.getElementById('statusDot').classList.remove('online');
+            document.getElementById('statusText').textContent = 'Offline';
+            document.getElementById('statusText').style.color = 'var(--danger)';
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        function updateStats() {
+            fetch(API_URL)
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById('totalBooks').textContent = data.length;
+                });
+        }
+
+        async function getAllBooks() {
+            const output = document.getElementById('allBooksOutput');
+            const content = document.getElementById('allBooksContent');
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                content.textContent = JSON.stringify(data, null, 2);
+                output.classList.add('show', 'success');
+                output.classList.remove('error');
+                showToast('✓ All books loaded', 'success');
+            } catch (error) {
+                content.textContent = 'Error: ' + error.message;
+                output.classList.add('show', 'error');
+                output.classList.remove('success');
+                showToast('✗ Failed to load books', 'error');
+            }
+        }
+
+        async function getBookById() {
+            const id = document.getElementById('getBookId').value;
+            const output = document.getElementById('getBookOutput');
+            const content = document.getElementById('getBookContent');
+            
+            if (!id) {
+                showToast('Please enter a Book ID', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/${id}`);
+                if (!response.ok) throw new Error(`Book not found`);
+                const data = await response.json();
+                content.textContent = JSON.stringify(data, null, 2);
+                output.classList.add('show', 'success');
+                output.classList.remove('error');
+                showToast(`✓ Book #${id} found`, 'success');
+            } catch (error) {
+                content.textContent = 'Error: ' + error.message;
+                output.classList.add('show', 'error');
+                output.classList.remove('success');
+                showToast('✗ ' + error.message, 'error');
+            }
+        }
+
+        async function createBook() {
+            const output = document.getElementById('createOutput');
+            const content = document.getElementById('createContent');
+            
+            const book = {
+                title: document.getElementById('newTitle').value,
+                author: document.getElementById('newAuthor').value,
+                isbn: document.getElementById('newISBN').value
+            };
+
+            if (!book.title || !book.author || !book.isbn) {
+                showToast('Please fill all fields', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(book)
+                });
+                const data = await response.json();
+                content.textContent = JSON.stringify(data, null, 2);
+                output.classList.add('show', 'success');
+                output.classList.remove('error');
+                showToast(`✓ Book created (ID: ${data.id})`, 'success');
+                loadBooksList();
+                updateStats();
+            } catch (error) {
+                content.textContent = 'Error: ' + error.message;
+                output.classList.add('show', 'error');
+                output.classList.remove('success');
+                showToast('✗ Failed to create', 'error');
+            }
+        }
+
+        async function updateBook() {
+            const id = document.getElementById('updateId').value;
+            const output = document.getElementById('updateOutput');
+            const content = document.getElementById('updateContent');
+            
+            if (!id) {
+                showToast('Please enter Book ID', 'error');
+                return;
+            }
+
+            const book = {
+                title: document.getElementById('updateTitle').value,
+                author: document.getElementById('updateAuthor').value,
+                isbn: document.getElementById('updateISBN').value
+            };
+
+            if (!book.title || !book.author || !book.isbn) {
+                showToast('Please fill all fields', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(book)
+                });
+
+                if (!response.ok) throw new Error('Failed to update');
+                
+                content.textContent = 'Book updated successfully\nStatus: 204 No Content';
+                output.classList.add('show', 'success');
+                output.classList.remove('error');
+                showToast(`✓ Book #${id} updated`, 'success');
+                loadBooksList();
+                updateStats();
+            } catch (error) {
+                content.textContent = 'Error: ' + error.message;
+                output.classList.add('show', 'error');
+                output.classList.remove('success');
+                showToast('✗ ' + error.message, 'error');
+            }
+        }
+
+        async function deleteBook() {
+            const id = document.getElementById('deleteId').value;
+            const output = document.getElementById('deleteOutput');
+            const content = document.getElementById('deleteContent');
+            
+            if (!id) {
+                showToast('Please enter Book ID', 'error');
+                return;
+            }
+
+            if (!confirm(`Delete book #${id} permanently?`)) return;
+
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) throw new Error('Failed to delete');
+                
+                content.textContent = 'Book deleted successfully\nStatus: 204 No Content';
+                output.classList.add('show', 'success');
+                output.classList.remove('error');
+                showToast(`✓ Book #${id} deleted`, 'success');
+                loadBooksList();
+                updateStats();
+            } catch (error) {
+                content.textContent = 'Error: ' + error.message;
+                output.classList.add('show', 'error');
+                output.classList.remove('success');
+                showToast('✗ ' + error.message, 'error');
+            }
+        }
+
+        async function loadBooksList() {
+            const booksList = document.getElementById('booksList');
+            
+            try {
+                const response = await fetch(API_URL);
+                const books = await response.json();
+                
+                if (books.length === 0) {
+                    booksList.innerHTML = '<tr><td colspan="4" class="empty-state">No books in inventory</td></tr>';
+                    return;
+                }
+
+                booksList.innerHTML = books.map(book => `
+                    <tr>
+                        <td class="book-id">#${book.id}</td>
+                        <td>${escapeHtml(book.title)}</td>
+                        <td>${escapeHtml(book.author)}</td>
+                        <td style="text-align: center;">
+                            <button class="btn-danger btn-sm" onclick="deleteBookConfirm(${book.id})">Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                booksList.innerHTML = '<tr><td colspan="4" class="empty-state">Error loading inventory</td></tr>';
+            }
+        }
+
+        function deleteBookConfirm(id) {
+            document.getElementById('deleteId').value = id;
+            deleteBook();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        setInterval(updateStats, 10000);
+    </script>
+</body>
+</html>

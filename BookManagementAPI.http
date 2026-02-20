@@ -1,0 +1,34 @@
+@BookManagementAPI_HostAddress = http://localhost:5081
+@ContentType = application/json
+
+### Get all books
+GET {{BookManagementAPI_HostAddress}}/api/books
+Accept: {{ContentType}}
+
+### Get book by ID
+GET {{BookManagementAPI_HostAddress}}/api/books/1
+Accept: {{ContentType}}
+
+### Create a new book
+POST {{BookManagementAPI_HostAddress}}/api/books
+Content-Type: {{ContentType}}
+
+{
+  "title": "The Hobbit",
+  "author": "J.R.R. Tolkien",
+  "isbn": "9780547928227"
+}
+
+### Update a book
+PUT {{BookManagementAPI_HostAddress}}/api/books/1
+Content-Type: {{ContentType}}
+
+{
+  "title": "The Great Gatsby (Updated)",
+  "author": "F. Scott Fitzgerald",
+  "isbn": "9780743273565"
+}
+
+### Delete a book
+DELETE {{BookManagementAPI_HostAddress}}/api/books/2
+Accept: {{ContentType}}
