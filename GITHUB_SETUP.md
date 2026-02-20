@@ -37,8 +37,8 @@ After creating the repository, GitHub will display setup instructions. Follow th
 # Navigate to your project directory
 cd c:\Users\divyr\OneDrive\Documents\Desktop\BookStore\BookManagementAPI
 
-# Add GitHub as remote origin (replace YOUR_USERNAME with your actual GitHub username)
-git remote add origin https://github.com/YOUR_USERNAME/BookManagementAPI.git
+# Add GitHub as remote origin
+git remote add origin https://github.com/divyrakshit/BookManagementAPI.git
 
 # Rename master branch to main (optional but recommended for modern GitHub)
 # git branch -M main
@@ -49,7 +49,7 @@ git push -u origin master
 
 ### Step 4: Verify on GitHub
 
-1. **Go to your GitHub repository** (https://github.com/YOUR_USERNAME/BookManagementAPI)
+1. **Go to your GitHub repository** (https://github.com/divyrakshit/BookManagementAPI)
 2. **Verify all files are present**:
    - Controllers/
    - Models/
@@ -119,7 +119,7 @@ For secure, password-free access:
 3. **Update remote URL**:
    ```powershell
    git remote remove origin
-   git remote add origin git@github.com:YOUR_USERNAME/BookManagementAPI.git
+   git remote add origin git@github.com:divyrakshit/BookManagementAPI.git
    git push -u origin master
    ```
 
@@ -132,7 +132,7 @@ For secure, password-free access:
 3. **Source**: Select `master` branch
 4. **Folder**: Select `/root`
 5. **Save**
-6. Your dashboard will be available at: `https://YOUR_USERNAME.github.io/BookManagementAPI/`
+6. Your dashboard will be available at: `https://divyrakshit.github.io/BookManagementAPI/`
 
 ### Add Topics
 
@@ -175,7 +175,7 @@ To help others discover your project:
 git remote remove origin
 
 # Add GitHub remote
-git remote add origin https://github.com/YOUR_USERNAME/BookManagementAPI.git
+git remote add origin https://github.com/divyrakshit/BookManagementAPI.git
 
 # Push
 git push -u origin master

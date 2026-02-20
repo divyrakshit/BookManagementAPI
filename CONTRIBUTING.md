@@ -7,7 +7,7 @@ Thank you for your interest in contributing to the Book Management API project!
 1. **Fork the repository** - Click the "Fork" button on the GitHub repository page
 2. **Clone your fork** locally:
    ```bash
-   git clone https://github.com/YOUR_USERNAME/BookManagementAPI.git
+   git clone https://github.com/divyrakshit/BookManagementAPI.git
    cd BookManagementAPI
    ```
 3. **Add upstream remote** to keep your fork in sync:

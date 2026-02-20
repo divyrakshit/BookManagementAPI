@@ -96,7 +96,7 @@ git --version
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/yourusername/BookManagementAPI.git
+git clone https://github.com/divyrakshit/BookManagementAPI.git
 cd BookManagementAPI
 ```
 
@@ -134,7 +134,7 @@ info: Microsoft.Hosting.Lifetime[14]
 
 Open your web browser and navigate to:
 ```
-file:///C:/Users/YourUsername/OneDrive/Documents/Desktop/BookStore/BookManagementAPI/index.html
+file:///C:/Users/divyr/OneDrive/Documents/Desktop/BookStore/BookManagementAPI/index.html
 ```
 
 Or simply open the `index.html` file directly in your browser.
